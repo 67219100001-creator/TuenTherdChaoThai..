@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ตื่นเถิดชาวไทย - นาฬิกาปลุก 2D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kanit"', '"Plus Jakarta Sans"', 'sans-serif'],
+            num: ['"Plus Jakarta Sans"', '"Kanit"', 'sans-serif'],
+          },
+          colors: {
+            thaiRed: '#A51931',
+            thaiRedBright: '#E11D48',
+            thaiBlue: '#2D2A4A',
+            thaiNavy: '#1E293B',
+            thaiGold: '#F59E0B',
+            iosBg: '#F2F2F7',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: #F4F5F9;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Fullscreen Android Layout */
+    .ios-device {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      background: #F4F5F9;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Custom Scrollbar hidden for smooth iOS feel */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Glassmorphism */
+    .ios-glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .ios-glass-dark {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      width: 50px;
+      height: 30px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      position: relative;
+      transition: background-color 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ios-switch.active {
+      background: #2D2A4A;
+    }
+    .ios-switch-knob {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ios-switch.active .ios-switch-knob {
+      transform: translateX(20px);
+    }
+
+    /* Animations for 2D Mascots & Effects */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes engineVibe {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-1.5px, -2px) rotate(-1deg); }
+      50% { transform: translate(1.5px, 0px) rotate(1deg); }
+      75% { transform: translate(-1px, -1.5px) rotate(-0.5deg); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes pulseAura {
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes particleRise {
+      0% { transform: translateY(15px) scale(0.6); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translateY(-45px) scale(1.1); opacity: 0; }
+    }
+    @keyframes petalFall {
+      0% { transform: translateY(-30px) rotate(0deg) translateX(0px); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(50px) rotate(220deg) translateX(15px); opacity: 0; }
+    }
+    @keyframes alarmShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-6deg) scale(1.04); }
+      30% { transform: rotate(6deg) scale(1.04); }
+      45% { transform: rotate(-5deg) scale(1.02); }
+      60% { transform: rotate(5deg) scale(1.02); }
+      75% { transform: rotate(-2deg) scale(1); }
+    }
+    @keyframes coinPop {
+      0% { transform: translateY(10px) scale(0.5); opacity: 0; }
+      50% { transform: translateY(-20px) scale(1.2); opacity: 1; }
+      100% { transform: translateY(-35px) scale(1); opacity: 0; }
+    }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.55)); }
+      50% { transform: scale(1.13) rotate(3deg); filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.8)); }
+    }
+    @keyframes flameBurst {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      60% { transform: scale(1.45); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slideUpModal {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .anim-float { animation: floatSlow 3s ease-in-out infinite; }
+    .anim-vibe { animation: engineVibe 0.35s linear infinite; }
+    .anim-spin-slow { animation: spinSlow 14s linear infinite; transform-origin: center; }
+    .anim-spin-rev { animation: spinReverse 10s linear infinite; transform-origin: center; }
+    .anim-aura { animation: pulseAura 2.4s ease-in-out infinite; transform-origin: center; }
+    .anim-alarm-shake { animation: alarmShake 0.65s ease-in-out infinite; }
+    .anim-flame { animation: flameFlicker 1.4s ease-in-out infinite; display: inline-block; }
+    .anim-flame-burst { animation: flameBurst 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .anim-modal { animation: slideUpModal 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Thai Flag Subtle Ribbon Accent */
+    .thai-ribbon-bar {
+      height: 5px;
+      background: linear-gradient(90deg,
+        #A51931 0%, #A51931 16.66%,
+        #FFFFFF 16.66%, #FFFFFF 33.33%,
+        #2D2A4A 33.33%, #2D2A4A 66.66%,
+        #FFFFFF 66.66%, #FFFFFF 83.33%,
+        #A51931 83.33%, #A51931 100%
+      );
+    }
+
+    /* Spring Button Press */
+    .btn-spring {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+    }
+    .btn-spring:active {
+      transform: scale(0.94);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile iOS App Frame -->
+  <div id="app-frame" class="ios-device">
+
+    <!-- Subtle Thai Flag Top Accent Bar -->
+    <div class="thai-ribbon-bar w-full shrink-0 z-30"></div>
+
+    <!-- iOS Status Bar -->
+    <div class="px-6 pt-2.5 pb-1 flex items-center justify-between text-xs font-semibold text-slate-700 shrink-0 z-20">
+      <span id="status-time" class="font-num tracking-tight">07:00</span>
+      <div class="flex items-center gap-1.5">
+        <span class="inline-flex items-center gap-1 bg-orange-100/95 text-orange-700 px-2 py-0.5 rounded-full text-[11px] font-bold border border-orange-200/80 shadow-xs">
+          <span>🔥</span>
+          <span id="header-streak" class="font-num">3</span>
+        </span>
+        <span class="inline-flex items-center gap-1 bg-amber-100/90 text-amber-800 px-2 py-0.5 rounded-full text-[11px] font-bold border border-amber-200/80 shadow-xs">
+          <span>🪙</span>
+          <span id="header-coins" class="font-num">120</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Content Viewport -->
+    <main id="main-viewport" class="flex-1 overflow-y-auto no-scrollbar px-4 pb-24 pt-1 relative">
+
+      <!-- ==================== TAB 1: ALARM HOME ==================== -->
+      <section id="tab-alarms" class="space-y-4">
+        <!-- App Header -->
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-thaiRed"></span>
+              <span class="inline-block w-2 h-2 rounded-full bg-slate-300"></span>
+              <span class="inline-block w-2 h-2 rounded-full bg-thaiBlue"></span>
+              <span class="text-[11px] font-medium text-slate-500 tracking-wide">แอปปลุกคู่ใจคนไทย</span>
+            </div>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">ตื่นเถิดชาวไทย</h1>
+          </div>
+          <button onclick="openAlarmModal()" class="btn-spring w-10 h-10 rounded-full bg-thaiBlue text-white flex items-center justify-center shadow-lg shadow-indigo-900/20 hover:bg-slate-800" title="เพิ่มเวลาปลุก">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Hero Clock & 2D Skin Mascot Card -->
+        <div class="relative rounded-3xl p-5 overflow-hidden shadow-sm border border-white/80 bg-gradient-to-br from-white via-indigo-50/50 to-rose-50/60">
+          <!-- Decorative Thai flag subtle glow -->
+          <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-thaiBlue/10 blur-2xl pointer-events-none"></div>
+          <div class="absolute -bottom-12 -left-12 w-36 h-36 rounded-full bg-thaiRed/10 blur-2xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between gap-2 relative z-10">
+            <!-- Left: Live Digital Clock -->
+            <div class="flex-1">
+              <div id="thai-date-display" class="text-xs font-medium text-slate-500 mb-0.5">วันพฤหัสบดีที่ 26 พ.ย.</div>
+              <div class="flex items-baseline gap-1">
+                <span id="live-clock-hm" class="font-num text-5xl font-extrabold text-slate-900 tracking-tight leading-none">07:00</span>
+                <span id="live-clock-s" class="font-num text-lg font-bold text-thaiRed">00</span>
+              </div>
+
+              <!-- Current Skin Badge -->
+              <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/90 border border-slate-200/70 shadow-2xs">
+                <span id="active-skin-rarity-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="active-skin-name" class="text-xs font-semibold text-slate-700 truncate max-w-[130px]">น้องข้าวเหนียว</span>
+              </div>
+
+              <!-- Quick Test Alarm Trigger -->
+              <div class="mt-3">
+                <button onclick="triggerTestAlarm()" class="btn-spring inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-thaiRed to-rose-600 text-white text-xs font-bold shadow-md shadow-rose-500/25">
+                  <svg class="w-3.5 h-3.5 animate-bounce" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                  </svg>
+                  <span>ทดสอบปลุกทันที</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: 2D Animated Character Container -->
+            <div onclick="switchTab('skins')" class="w-36 h-36 shrink-0 flex items-center justify-center relative cursor-pointer group" title="แตะเพื่อเปลี่ยนสกิน">
+              <div id="home-mascot-stage" class="w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                <!-- Rendered dynamically via JS -->
+              </div>
+              <span class="absolute -bottom-1 right-1 text-[10px] bg-white/90 text-slate-600 px-2 py-0.5 rounded-full shadow-xs border border-slate-100 font-medium">
+              เปลี่ยนสกิน ▾
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Streak Card ("เติมไฟรายวัน" TikTok-Style) -->
+      <div id="daily-streak-card" class="rounded-3xl p-4 bg-gradient-to-r from-orange-50 via-amber-50/80 to-rose-50/70 border border-orange-200/70 shadow-2xs space-y-3 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div id="streak-flame-badge" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center text-2xl shadow-md shadow-orange-500/25 shrink-0">
+              <span id="streak-flame-icon" class="anim-flame">🔥</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-extrabold text-slate-900">เติมไฟรายวัน</h2>
+                <span id="streak-days-pill" class="font-num text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white shadow-2xs">3 วันติด</span>
+              </div>
+              <p id="streak-status-sub" class="text-[11px] text-slate-500 mt-0.5">กดเติมไฟวันนี้เพื่อรับโบนัส <strong class="text-amber-600">+8 🪙</strong> และต่ออายุไฟ!</p>
+            </div>
+          </div>
+
+          <button id="btn-daily-checkin" onclick="claimDailyStreak()" class="btn-spring px-3.5 py-2 rounded-2xl bg-gradient-to-r from-orange-500 to-thaiRed text-white text-xs font-extrabold shadow-md shadow-orange-500/25 shrink-0">
+            🔥 เติมไฟวันนี้
+          </button>
+        </div>
+
+        <!-- 7-Day Streak Progress Tracker -->
+        <div id="streak-7days-track" class="grid grid-cols-7 gap-1.5 pt-0.5">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Alarm List Section -->
+      <div>
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h2 class="text-sm font-bold text-slate-700">รายการปลุกของคุณ</h2>
+            <span id="alarm-count-label" class="text-xs text-slate-400 font-medium">2 รายการ</span>
+          </div>
+
+          <div id="alarm-list-container" class="space-y-3">
+            <!-- Alarm cards injected by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 2D SKINS SHOP ==================== -->
+      <section id="tab-skins" class="hidden space-y-4">
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">คลังสกิน 2D</h1>
+            <p class="text-xs text-slate-500">สะสมเหรียญจากการตื่นนอนเพื่อปลดล็อกมาสคอตสุดเท่</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-white px-3 py-1.5 rounded-2xl shadow-sm font-bold text-sm">
+            <span>🪙</span>
+            <span id="shop-coins" class="font-num">350</span>
+          </div>
+        </div>
+
+        <!-- Featured Skin Live Stage Preview -->
+        <div class="rounded-3xl p-4 bg-gradient-to-b from-slate-900 via-thaiBlue to-slate-900 text-white relative overflow-hidden shadow-lg">
+          <div class="thai-ribbon-bar absolute top-0 left-0 right-0 opacity-80"></div>
+          <div class="flex items-center gap-3 relative z-10">
+            <div id="shop-preview-stage" class="w-28 h-28 shrink-0 flex items-center justify-center bg-white/10 rounded-2xl backdrop-blur-xs border border-white/15">
+              <!-- Live preview SVG -->
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="shop-preview-rarity" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white/20 text-white">COMMON</span>
+                <span class="text-[10px] text-amber-300 font-medium">พรีวิวเอฟเฟคสด</span>
+              </div>
+              <h3 id="shop-preview-title" class="text-lg font-bold mt-1 truncate">น้องข้าวเหนียว</h3>
+              <p id="shop-preview-effect" class="text-xs text-slate-300 line-clamp-2 mt-0.5">เอฟเฟค: ลอยตัวนุ่มนวลสบายตา</p>
+              <div id="shop-preview-action" class="mt-2.5">
+                <!-- Dynamic equip/buy button -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rarity Filter Pills -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="filterSkins('ALL')" data-filter="ALL" class="skin-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-thaiBlue text-white shrink-0">ทั้งหมด (7)</button>
+          <button onclick="filterSkins('Common')" data-filter="Common" class="skin-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0">ธรรมดา</button>
+          <button onclick="filterSkins('Rare')" data-filter="Rare" class="skin-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-sky-600 border border-slate-200 shrink-0">หายาก</button>
+          <button onclick="filterSkins('Epic')" data-filter="Epic" class="skin-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-purple-600 border border-slate-200 shrink-0">มหากาพย์</button>
+          <button onclick="filterSkins('Mythic')" data-filter="Mythic" class="skin-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-amber-600 border border-amber-300 shrink-0">👑 ระดับสูงสุด</button>
+        </div>
+
+        <!-- Skins Grid -->
+        <div id="skins-grid" class="grid grid-cols-2 gap-3 pb-4">
+          <!-- 7 Skins populated by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: WAKE-UP STATS ==================== -->
+      <section id="tab-stats" class="hidden space-y-4">
+        <div class="pt-1">
+          <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">สถิติคนตื่นเช้า</h1>
+          <p class="text-xs text-slate-500">ความสม่ำเสมอและรางวัลแห่งวินัยของชาวไทย</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-100">
+            <div class="w-9 h-9 rounded-2xl bg-rose-50 text-thaiRed flex items-center justify-center text-lg mb-2">☀️</div>
+            <div class="text-xs text-slate-500 font-medium">ตื่นสำเร็จทั้งหมด</div>
+            <div class="text-2xl font-extrabold text-slate-900 font-num mt-0.5"><span id="stat-wake-count">4</span> <span class="text-xs font-normal text-slate-400">ครั้ง</span></div>
+          </div>
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-100">
+            <div class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center text-lg mb-2">🪙</div>
+            <div class="text-xs text-slate-500 font-medium">เหรียญที่สะสมได้รวม</div>
+            <div class="text-2xl font-extrabold text-amber-600 font-num mt-0.5"><span id="stat-total-coins">550</span></div>
+          </div>
+        </div>
+
+        <!-- Collection Progress -->
+        <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-800">ความคืบหน้าคอลเลกชันสกิน</span>
+            <span id="stat-skin-ratio" class="text-xs font-bold text-thaiBlue bg-indigo-50 px-2.5 py-1 rounded-full">2 / 7 สกิน</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="stat-skin-bar" class="h-full bg-gradient-to-r from-thaiRed via-thaiBlue to-amber-500 rounded-full transition-all duration-500" style="width: 28%;"></div>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            เคล็ดลับ: ทำภารกิจให้สำเร็จทุกเช้า คณิตศาสตร์รับ <strong class="text-indigo-700">+25 🪙</strong>, ภาษาอังกฤษรับ <strong class="text-emerald-700">+20 🪙</strong>, กดคลิกรับ <strong class="text-rose-700">+10 🪙</strong> พร้อมโบนัสเติมไฟรายวัน!
+          </p>
+        </div>
+
+        <!-- Recent Wake History -->
+        <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-100">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">ประวัติการพิชิตภารกิจล่าสุด</h3>
+          <div id="wake-history-list" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Local File Storage & Backup Card -->
+        <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">💾 ไฟล์ข้อมูลในเครื่อง (Local)</h3>
+            <span id="local-file-status" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              กำลังตรวจสอบ...
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            ข้อมูลทั้งหมดถูกบันทึกไว้เป็นไฟล์ในเครื่องของคุณแบบออฟไลน์ ไม่ส่งขึ้นเซิร์ฟเวอร์ภายนอก (Open Source)
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportLocalBackup()" class="btn-spring py-2.5 px-3 rounded-2xl bg-indigo-50 text-thaiBlue text-xs font-bold border border-indigo-100">
+              📤 ส่งออกไฟล์ (.json)
+            </button>
+            <button onclick="importLocalBackup()" class="btn-spring py-2.5 px-3 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+              📥 นำเข้าไฟล์ (.json)
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom iOS Glass Tab Bar -->
+    <nav class="ios-glass absolute bottom-0 left-0 right-0 h-20 px-6 pb-3 pt-2 flex items-center justify-around border-t border-slate-200/80 z-30">
+      <button onclick="switchTab('alarms')" id="nav-alarms" class="nav-btn flex flex-col items-center justify-center gap-1 text-thaiBlue font-bold w-20">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zm1-14v4.586l2.707 2.707-1.414 1.414L11 13.414V8h2z"/>
+        </svg>
+        <span class="text-[11px]">นาฬิกาปลุก</span>
+      </button>
+
+      <button onclick="switchTab('skins')" id="nav-skins" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium w-20">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4L2 9.4h7.6z"/>
+        </svg>
+        <span class="text-[11px]">ร้านค้าสกิน</span>
+      </button>
+
+      <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium w-20">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M5 13h4v7H5v-7zm10-4h4v11h-4V9zM10 4h4v16h-4V4z"/>
+        </svg>
+        <span class="text-[11px]">สถิติ</span>
+      </button>
+    </nav>
+
+    <!-- ==================== ADD / EDIT ALARM SHEET MODAL ==================== -->
+    <div id="alarm-modal" class="hidden absolute inset-0 z-40 bg-slate-900/45 backdrop-blur-xs flex flex-col justify-end">
+      <div class="anim-modal bg-[#F8F9FC] rounded-t-[34px] max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
+        <!-- Modal Header -->
+        <div class="px-5 py-4 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+          <button onclick="closeAlarmModal()" class="text-sm font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">ยกเลิก</button>
+          <h3 id="modal-title" class="text-base font-extrabold text-slate-900">ตั้งเวลาปลุกใหม่</h3>
+          <button onclick="saveAlarm()" class="text-sm font-extrabold text-thaiRed hover:text-rose-700 px-2 py-1">บันทึก</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-5 overflow-y-auto no-scrollbar space-y-5">
+          <!-- Time Picker Wheel Style -->
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-100 flex flex-col items-center">
+            <span class="text-xs font-medium text-slate-400 mb-1">เลือกเวลาปลุก (ชั่วโมง : นาที)</span>
+            <div class="flex items-center justify-center gap-3">
+              <input id="input-hour" type="number" min="0" max="23" value="07" onchange="padTimeInput(this, 23)" class="font-num w-24 h-20 text-center text-4xl font-extrabold text-slate-900 bg-slate-100/80 rounded-2xl focus:outline-none focus:ring-2 focus:ring-thaiBlue" />
+              <span class="text-3xl font-extrabold text-slate-400">:</span>
+              <input id="input-minute" type="number" min="0" max="59" value="00" onchange="padTimeInput(this, 59)" class="font-num w-24 h-20 text-center text-4xl font-extrabold text-slate-900 bg-slate-100/80 rounded-2xl focus:outline-none focus:ring-2 focus:ring-thaiBlue" />
+            </div>
+          </div>
+
+          <!-- Label Input -->
+          <div class="bg-white rounded-2xl px-4 py-3 shadow-2xs border border-slate-100 flex items-center justify-between gap-3">
+            <span class="text-sm font-bold text-slate-700 shrink-0">ป้ายกำกับ</span>
+            <input id="input-label" type="text" placeholder="เช่น ตื่นไปทำงาน, ตื่นอ่านหนังสือ" value="ตื่นเช้าสดใส" class="text-right text-sm font-medium text-slate-800 bg-transparent focus:outline-none w-full" />
+          </div>
+
+          <!-- Weekly Day Selector -->
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-700">ปลุกประจำสัปดาห์</span>
+              <button type="button" onclick="selectAllDays()" class="text-xs font-semibold text-thaiBlue">ทุกวัน</button>
+            </div>
+            <div id="day-selector" class="grid grid-cols-7 gap-1.5">
+              <!-- Days rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Annoying Ringtone Selector + Preview Button -->
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-bold text-slate-800 block">เสียงปลุกสุดจี๊ด (บังคับตื่น!)</span>
+                <span class="text-[11px] text-slate-400">เลือกเสียงที่ฟังแล้วต้องรีบลุกมาปิด</span>
+              </div>
+              <button type="button" id="btn-preview-sound" onclick="togglePreviewSound()" class="btn-spring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200">
+                <span id="preview-sound-icon">🔊</span>
+                <span id="preview-sound-text">ฟังตัวอย่าง</span>
+              </button>
+            </div>
+
+            <div id="sound-options-list" class="space-y-2">
+              <!-- 4 Annoying sounds rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Wake-Up Mission Selector (Mandatory 3 Modes) -->
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-100 space-y-3">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold text-slate-800">ภารกิจปิดเสียงปลุก</span>
+                <span class="text-[10px] font-bold bg-rose-100 text-thaiRed px-2 py-0.5 rounded-full">บังคับทำ</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">ยิ่งภารกิจใช้สมอง ยิ่งได้รับเหรียญรางวัลเยอะขึ้น!</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectMissionType('math')" id="mission-opt-math" class="mission-opt-btn p-2.5 rounded-2xl border-2 border-thaiBlue bg-indigo-50/70 flex flex-col items-center text-center gap-1 transition-all">
+                <span class="text-xl">🧮</span>
+                <span class="text-xs font-bold text-slate-800">คณิตศาสตร์</span>
+                <span class="text-[10px] font-extrabold text-amber-600 bg-amber-100/80 px-1.5 py-0.5 rounded-md">+25 🪙</span>
+              </button>
+
+              <button type="button" onclick="selectMissionType('english')" id="mission-opt-english" class="mission-opt-btn p-2.5 rounded-2xl border-2 border-slate-100 bg-slate-50 flex flex-col items-center text-center gap-1 transition-all">
+                <span class="text-xl">🇬🇧</span>
+                <span class="text-xs font-bold text-slate-800">ภาษาอังกฤษ</span>
+                <span class="text-[10px] font-extrabold text-amber-600 bg-amber-100/80 px-1.5 py-0.5 rounded-md">+20 🪙</span>
+              </button>
+
+              <button type="button" onclick="selectMissionType('click')" id="mission-opt-click" class="mission-opt-btn p-2.5 rounded-2xl border-2 border-slate-100 bg-slate-50 flex flex-col items-center text-center gap-1 transition-all">
+                <span class="text-xl">👆</span>
+                <span class="text-xs font-bold text-slate-800">กดคลิกรัวๆ</span>
+                <span class="text-[10px] font-extrabold text-slate-500 bg-slate-200/80 px-1.5 py-0.5 rounded-md">+10 🪙</span>
+              </button>
+            </div>
+
+            <!-- Custom Click Count Input (Shown when 'click' mission is selected) -->
+            <div id="click-count-config" class="hidden pt-2 border-t border-slate-100">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">กำหนดจำนวนครั้งที่ต้องกดคลิก (10 - 500 ครั้ง):</label>
+              <div class="flex items-center gap-2">
+                <input id="input-click-target" type="number" min="5" max="999" value="30" class="font-num w-full px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-900 font-extrabold text-base focus:outline-none focus:ring-2 focus:ring-thaiRed" />
+                <div class="flex gap-1 shrink-0">
+                  <button type="button" onclick="setQuickClickTarget(20)" class="px-2.5 py-2 rounded-xl bg-slate-200 text-xs font-bold text-slate-700">20</button>
+                  <button type="button" onclick="setQuickClickTarget(50)" class="px-2.5 py-2 rounded-xl bg-slate-200 text-xs font-bold text-slate-700">50</button>
+                  <button type="button" onclick="setQuickClickTarget(100)" class="px-2.5 py-2 rounded-xl bg-slate-200 text-xs font-bold text-slate-700">100</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Delete Alarm Button (Shown only when editing) -->
+          <button id="btn-delete-alarm" type="button" onclick="deleteCurrentAlarm()" class="hidden w-full py-3.5 rounded-2xl bg-rose-50 text-thaiRed font-bold text-sm border border-rose-200">
+            ลบรายการปลุกนี้
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ACTIVE RINGING & MANDATORY MISSION OVERLAY ==================== -->
+    <div id="ringing-overlay" class="hidden absolute inset-0 z-50 bg-gradient-to-b from-thaiBlue via-slate-900 to-rose-950 text-white flex flex-col justify-between p-5 overflow-y-auto no-scrollbar">
+      <!-- Top Unclosable Lock Indicator -->
+      <div class="flex items-center justify-between">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-bold">
+          <span>🔒</span>
+          <span>ทำภารกิจให้สำเร็จเพื่อปิดเสียง</span>
+        </div>
+        <span id="ringing-sound-badge" class="text-[11px] text-amber-300 font-semibold">🔊 หวอไซเรน</span>
+      </div>
+
+      <!-- Center Mascot & Alarm Time -->
+      <div class="flex flex-col items-center text-center my-2">
+        <div id="ringing-mascot-stage" class="w-32 h-32 anim-alarm-shake flex items-center justify-center">
+          <!-- Active Skin SVG -->
+        </div>
+        <div id="ringing-time-text" class="font-num text-5xl font-extrabold tracking-tight mt-1 drop-shadow-md">07:00</div>
+        <div id="ringing-label-text" class="text-sm font-medium text-rose-200 mt-0.5">ตื่นเถิดชาวไทย! ได้เวลาตื่นแล้ว</div>
+      </div>
+
+      <!-- Mission Box (Cannot be dismissed without solving) -->
+      <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl border-2 border-amber-400/60 space-y-4">
+        <!-- Mission Header -->
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <span id="mission-badge-title" class="text-xs font-extrabold uppercase tracking-wide text-thaiRed">ภารกิจคณิตศาสตร์</span>
+          <span id="mission-reward-badge" class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full">รางวัล +25 🪙</span>
+        </div>
+
+        <!-- 1) MATH MISSION UI -->
+        <div id="mission-ui-math" class="hidden space-y-3">
+          <p class="text-xs text-slate-500 text-center">คำนวณคำตอบให้ถูกต้องเพื่อหยุดเสียงปลุก</p>
+          <div id="math-question-text" class="font-num text-3xl font-extrabold text-center text-thaiBlue bg-indigo-50/80 py-4 rounded-2xl border border-indigo-100">
+            24 + 19 = ?
+          </div>
+          <div class="flex gap-2">
+            <input id="math-answer-input" type="number" placeholder="พิมพ์คำตอบ..." class="font-num w-full px-4 py-3 rounded-2xl bg-slate-100 text-xl font-extrabold text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-thaiBlue" />
+            <button onclick="submitMathAnswer()" class="btn-spring px-6 py-3 rounded-2xl bg-thaiBlue text-white font-extrabold text-sm shrink-0 shadow-md">
+              ยืนยัน
+            </button>
+          </div>
+          <p id="math-feedback" class="text-center text-xs font-bold text-thaiRed h-4"></p>
+        </div>
+
+        <!-- 2) ENGLISH MISSION UI -->
+        <div id="mission-ui-english" class="hidden space-y-3">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span id="eng-mode-hint">แปลความหมายให้ถูกต้อง</span>
+            <span id="eng-pool-count">คลังคำศัพท์ 65+ ข้อ</span>
+          </div>
+          <div id="eng-question-text" class="text-lg font-extrabold text-center text-slate-900 bg-slate-100 py-3.5 px-3 rounded-2xl">
+            คำว่า "Elephant" แปลว่าอะไร?
+          </div>
+          <div id="eng-choices-grid" class="grid grid-cols-1 gap-2">
+            <!-- 4 Multiple Choice Buttons -->
+          </div>
+          <p id="eng-feedback" class="text-center text-xs font-bold text-thaiRed h-4"></p>
+        </div>
+
+        <!-- 3) CLICK COUNTER MISSION UI -->
+        <div id="mission-ui-click" class="hidden space-y-3 text-center">
+          <p class="text-xs text-slate-500">กดปุ่มด้านล่างรัวๆ ให้ครบตามจำนวนที่ตั้งไว้!</p>
+          <div class="flex items-baseline justify-center gap-1.5">
+            <span id="click-current-num" class="font-num text-4xl font-extrabold text-thaiRed">0</span>
+            <span class="text-slate-400 font-bold">/</span>
+            <span id="click-target-num" class="font-num text-2xl font-bold text-slate-700">30</span>
+            <span class="text-xs text-slate-500 ml-1">ครั้ง</span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+            <div id="click-progress-bar" class="h-full bg-gradient-to-r from-thaiRed to-amber-500 rounded-full transition-all duration-100" style="width: 0%;"></div>
+          </div>
+          <button id="btn-tap-mission" onclick="handleMissionTap()" class="btn-spring w-full py-5 rounded-2xl bg-gradient-to-r from-thaiRed to-rose-600 text-white font-extrabold text-xl shadow-lg shadow-rose-500/30 active:bg-rose-700">
+            👆 กดตรงนี้รัวๆ!
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== WAKE-UP REWARD CELEBRATION MODAL ==================== -->
+    <div id="reward-modal" class="hidden absolute inset-0 z-50 bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-6">
+      <div class="bg-white rounded-[32px] p-6 w-full max-w-xs text-center space-y-4 shadow-2xl border border-amber-200 relative overflow-hidden">
+        <div class="thai-ribbon-bar absolute top-0 left-0 right-0"></div>
+        <div class="text-5xl animate-bounce pt-2">🎉</div>
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">อรุณสวัสดิ์ชาวไทย!</h3>
+          <p id="reward-modal-sub" class="text-xs text-slate-500 mt-1">คุณพิชิตภารกิจและตื่นนอนสำเร็จแล้ว</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl py-3 px-4 inline-flex items-center gap-2">
+          <span class="text-2xl">🪙</span>
+          <span id="reward-modal-amount" class="font-num text-2xl font-extrabold text-amber-600">+25 เหรียญ</span>
+        </div>
+        <button onclick="closeRewardModal()" class="btn-spring w-full py-3.5 rounded-2xl bg-thaiBlue text-white font-bold text-sm shadow-md">
+          ยอดเยี่ยม! เริ่มต้นวันใหม่
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== CUSTOM TOAST NOTIFICATION ==================== -->
+    <div id="ios-toast" class="pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3 absolute top-14 left-4 right-4 z-50 flex justify-center">
+      <div class="ios-glass-dark text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg">บันทึกเรียบร้อย</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA & STATE: 7 THAI 2D CHARACTER SKINS (Common -> Rare -> Epic -> 1 Mythic)
+    // =========================================================================
+    const SKINS_DATA = [
+      {
+        id: 'khaoniao',
+        name: 'น้องข้าวเหนียว',
+        rarity: 'Common',
+        rarityTh: 'ธรรมดา',
+        price: 0,
+        badgeColor: 'bg-slate-500',
+        borderColor: 'border-slate-200',
+        effectDesc: 'ลอยตัวนุ่มนวลสบายตา พร้อมละอองแสงขาว-ฟ้า',
+        renderSVG: () => `
+          <svg viewBox="0 0 140 140" class="w-full h-full anim-float overflow-visible">
+            <defs>
+              <radialGradient id="glow-common" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="70" cy="75" r="52" fill="url(#glow-common)"/>
+            <!-- Floating Soft Bubbles -->
+            <circle cx="28" cy="45" r="4" fill="#60A5FA" opacity="0.6" style="animation: particleRise 2.8s infinite;"/>
+            <circle cx="112" cy="55" r="3.5" fill="#F87171" opacity="0.6" style="animation: particleRise 3.2s infinite 0.7s;"/>
+            <!-- Body -->
+            <rect x="47" y="84" width="46" height="34" rx="16" fill="#3B82F6"/>
+            <path d="M55 84 L70 98 L85 84 Z" fill="#FFFFFF"/>
+            <!-- Thai Flag Stripe on Shirt -->
+            <rect x="49" y="102" width="42" height="3" fill="#A51931"/>
+            <rect x="49" y="105" width="42" height="2" fill="#FFFFFF"/>
+            <rect x="49" y="107" width="42" height="3" fill="#2D2A4A"/>
+            <!-- Arms -->
+            <circle cx="42" cy="96" r="8" fill="#FDE68A"/>
+            <circle cx="98" cy="96" r="8" fill="#FDE68A"/>
+            <!-- Head -->
+            <circle cx="70" cy="58" r="28" fill="#FDE68A"/>
+            <!-- Hair -->
+            <path d="M42 54 C42 32, 98 32, 98 54 C92 43, 80 42, 70 46 C60 42, 48 43, 42 54 Z" fill="#1E293B"/>
+            <path d="M66 31 Q72 22 76 31" stroke="#1E293B" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Eyes & Blush -->
+            <circle cx="59" cy="58" r="3.5" fill="#1E293B"/>
+            <circle cx="81" cy="58" r="3.5" fill="#1E293B"/>
+            <circle cx="60" cy="57" r="1.2" fill="#FFFFFF"/>
+            <circle cx="82" cy="57" r="1.2" fill="#FFFFFF"/>
+            <ellipse cx="52" cy="64" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.7"/>
+            <ellipse cx="88" cy="64" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.7"/>
+            <!-- Smile -->
+            <path d="M64 66 Q70 72 76 66" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'win-moto',
+        name: 'พี่วินมอไซค์ซิ่ง',
+        rarity: 'Common',
+        rarityTh: 'ธรรมดา',
+        price: 150,
+        badgeColor: 'bg-orange-500',
+        borderColor: 'border-orange-200',
+        effectDesc: 'สั่นเครื่องยนต์พร้อมควันท่อไอเสียปุ๋งๆ สุดซิ่ง',
+        renderSVG: () => `
+          <svg viewBox="0 0 140 140" class="w-full h-full anim-vibe overflow-visible">
+            <!-- Exhaust Smoke Puffs -->
+            <circle cx="24" cy="105" r="6" fill="#CBD5E1" opacity="0.8" style="animation: particleRise 1.4s infinite;"/>
+            <circle cx="16" cy="95" r="8" fill="#E2E8F0" opacity="0.7" style="animation: particleRise 1.8s infinite 0.4s;"/>
+            <!-- Orange Win Vest Body -->
+            <rect x="44" y="82" width="52" height="36" rx="14" fill="#F97316"/>
+            <rect x="64" y="82" width="12" height="36" fill="#1E293B"/>
+            <!-- Number Badge -->
+            <rect x="78" y="90" width="14" height="10" rx="3" fill="#FFFFFF"/>
+            <text x="85" y="98" font-size="7" font-weight="bold" text-anchor="middle" fill="#1E293B">09</text>
+            <!-- Head -->
+            <circle cx="70" cy="58" r="27" fill="#FCD34D"/>
+            <!-- Helmet -->
+            <path d="M42 54 C42 28, 98 28, 98 54 Z" fill="#2D2A4A"/>
+            <rect x="40" y="50" width="60" height="5" rx="2.5" fill="#A51931"/>
+            <!-- Visor -->
+            <path d="M47 54 L93 54 L89 65 L51 65 Z" fill="#38BDF8" opacity="0.55"/>
+            <!-- Cool Sunglasses / Eyes -->
+            <rect x="52" y="56" width="14" height="7" rx="2" fill="#0F172A"/>
+            <rect x="74" y="56" width="14" height="7" rx="2" fill="#0F172A"/>
+            <line x1="66" y1="59" x2="74" y2="59" stroke="#0F172A" stroke-width="2"/>
+            <!-- Confident Grin -->
+            <path d="M62 71 Q70 76 78 69" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'student-th',
+        name: 'น้องนักเรียนไทย',
+        rarity: 'Rare',
+        rarityTh: 'หายาก',
+        price: 300,
+        badgeColor: 'bg-sky-500',
+        borderColor: 'border-sky-300',
+        effectDesc: 'ประกายดาวแห่งการเรียนรู้วิบวับรอบตัว',
+        renderSVG: () => `
+          <svg viewBox="0 0 140 140" class="w-full h-full anim-float overflow-visible">
+            <!-- Sparkle Stars -->
+            <path d="M26 42 L29 48 L35 51 L29 54 L26 60 L23 54 L17 51 L23 48 Z" fill="#FBBF24" style="animation: pulseAura 1.8s infinite;"/>
+            <path d="M114 38 L116 43 L121 45 L116 47 L114 52 L112 47 L107 45 L112 43 Z" fill="#38BDF8" style="animation: pulseAura 2.2s infinite 0.5s;"/>
+            <!-- White Student Shirt & Blue Skirt/Shorts -->
+            <rect x="46" y="83" width="48" height="22" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+            <rect x="46" y="102" width="48" height="17" rx="6" fill="#1D4ED8"/>
+            <!-- Navy Bow Tie -->
+            <polygon points="70,87 61,82 61,92" fill="#2D2A4A"/>
+            <polygon points="70,87 79,82 79,92" fill="#2D2A4A"/>
+            <circle cx="70" cy="87" r="2.5" fill="#A51931"/>
+            <!-- Head -->
+            <circle cx="70" cy="57" r="27" fill="#FDE68A"/>
+            <!-- Twin Pigtails -->
+            <circle cx="38" cy="48" r="10" fill="#1E293B"/>
+            <circle cx="102" cy="48" r="10" fill="#1E293B"/>
+            <circle cx="43" cy="45" r="3" fill="#FFFFFF"/>
+            <circle cx="97" cy="45" r="3" fill="#FFFFFF"/>
+            <path d="M43 54 C43 31, 97 31, 97 54 C88 44, 52 44, 43 54 Z" fill="#1E293B"/>
+            <!-- Big Sparkly Eyes -->
+            <circle cx="59" cy="58" r="4" fill="#1E293B"/>
+            <circle cx="81" cy="58" r="4" fill="#1E293B"/>
+            <circle cx="60.5" cy="56.5" r="1.5" fill="#FFFFFF"/>
+            <circle cx="82.5" cy="56.5" r="1.5" fill="#FFFFFF"/>
+            <path d="M64 67 Q70 73 76 67" stroke="#E11D48" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'chang-suek',
+        name: 'พี่ช้างศึกไอยรา',
+        rarity: 'Rare',
+        rarityTh: 'หายาก',
+        price: 400,
+        badgeColor: 'bg-sky-600',
+        borderColor: 'border-sky-300',
+        effectDesc: 'พ่นละอองน้ำสดชื่นพร้อมหัวใจสีธงชาติลอยฟุ้ง',
+        renderSVG: () => `
+          <svg viewBox="0 0 140 140" class="w-full h-full anim-float overflow-visible">
+            <!-- Water Spray Droplets -->
+            <circle cx="95" cy="30" r="3.5" fill="#38BDF8" style="animation: particleRise 1.6s infinite;"/>
+            <circle cx="106" cy="38" r="3" fill="#7DD3FC" style="animation: particleRise 1.9s infinite 0.3s;"/>
+            <circle cx="84" cy="25" r="2.5" fill="#0284C7" style="animation: particleRise 1.5s infinite 0.6s;"/>
+            <!-- Big Cute Elephant Ears -->
+            <ellipse cx="33" cy="62" rx="18" ry="24" fill="#94A3B8"/>
+            <ellipse cx="35" cy="62" rx="11" ry="16" fill="#FDA4AF" opacity="0.6"/>
+            <ellipse cx="107" cy="62" rx="18" ry="24" fill="#94A3B8"/>
+            <ellipse cx="105" cy="62" rx="11" ry="16" fill="#FDA4AF" opacity="0.6"/>
+            <!-- Body -->
+            <rect x="46" y="84" width="48" height="34" rx="16" fill="#94A3B8"/>
+            <!-- Thai Flag Scarf -->
+            <rect x="45" y="82" width="50" height="10" rx="5" fill="#A51931"/>
+            <rect x="45" y="85" width="50" height="4" fill="#2D2A4A"/>
+            <!-- Elephant Head -->
+            <circle cx="70" cy="60" r="28" fill="#CBD5E1"/>
+            <!-- Cute Eyes -->
+            <circle cx="57" cy="54" r="3.5" fill="#1E293B"/>
+            <circle cx="83" cy="54" r="3.5" fill="#1E293B"/>
+            <circle cx="58" cy="53" r="1.2" fill="#FFFFFF"/>
+            <circle cx="84" cy="53" r="1.2" fill="#FFFFFF"/>
+            <!-- Tusks -->
+            <path d="M55 68 Q48 73 52 78" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M85 68 Q92 73 88 78" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Trunk Raised Happily -->
+            <path d="M64 64 Q70 84 86 68 Q96 56 92 44" stroke="#94A3B8" stroke-width="11" fill="none" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'mae-ying',
+        name: 'แม่หญิงชุดไทยสไบเฉียง',
+        rarity: 'Epic',
+        rarityTh: 'มหากาพย์',
+        price: 650,
+        badgeColor: 'bg-purple-600',
+        borderColor: 'border-purple-300',
+        effectDesc: 'กลีบดอกมะลิโปรยปรายพร้อมแสงออร่าสีทองนวล',
+        renderSVG: () => `
+          <svg viewBox="0 0 140 140" class="w-full h-full anim-float overflow-visible">
+            <defs>
+              <radialGradient id="aura-epic1" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FDE047" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#C084FC" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="70" cy="70" r="58" fill="url(#aura-epic1)" class="anim-aura"/>
+            <!-- Falling Jasmine Petals -->
+            <ellipse cx="30" cy="40" rx="4" ry="2.5" fill="#FFFFFF" style="animation: petalFall 3s infinite;"/>
+            <ellipse cx="110" cy="35" rx="4" ry="2.5" fill="#FEF08A" style="animation: petalFall 3.4s infinite 0.8s;"/>
+            <ellipse cx="42" cy="25" rx="3.5" ry="2" fill="#FFFFFF" style="animation: petalFall 2.9s infinite 1.4s;"/>
+            <!-- Traditional Thai Dress -->
+            <path d="M46 118 L52 84 L88 84 L94 118 Z" fill="#2D2A4A"/>
+            <!-- Gold Sabai Sash -->
+            <path d="M52 84 L86 112 L75 118 L48 92 Z" fill="#F59E0B"/>
+            <path d="M52 84 L86 112" stroke="#FEF08A" stroke-width="1.5"/>
+            <!-- Head -->
+            <circle cx="70" cy="57" r="26" fill="#FDE68A"/>
+            <!-- Thai Hair Bun + Gold Pin -->
+            <circle cx="70" cy="27" r="11" fill="#1E293B"/>
+            <path d="M44 55 C44 33, 96 33, 96 55 C86 43, 54 43, 44 55 Z" fill="#1E293B"/>
+            <circle cx="80" cy="26" r="4" fill="#FBBF24"/>
+            <circle cx="80" cy="26" r="2" fill="#FFFFFF"/>
+            <!-- Gentle Eyes & Smile -->
+            <path d="M55 57 Q59 53 63 57" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M77 57 Q81 53 85 57" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="52" cy="63" rx="4" ry="2" fill="#F43F5E" opacity="0.45"/>
+            <ellipse cx="88" cy="63" rx="4" ry="2" fill="#F43F5E" opacity="0.45"/>
+            <path d="M65 66 Q70 70 75 66" stroke="#E11D48" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'muay-thai',
+        name: 'นักมวยไทยคาดเชือก',
+        rarity: 'Epic',
+        rarityTh: 'มหากาพย์',
+        price: 800,
+        badgeColor: 'bg-rose-600',
+        borderColor: 'border-rose-300',
+        effectDesc: 'ประกายไฟนักสู้และพลังหมัดแม่ไม้มวยไทยสุดร้อนแรง',
+        renderSVG: () => `
+          <svg viewBox="0 0 140 140" class="w-full h-full anim-vibe overflow-visible">
+            <!-- Fire Sparks -->
+            <circle cx="28" cy="72" r="4" fill="#F97316" style="animation: particleRise 1.2s infinite;"/>
+            <circle cx="112" cy="68" r="4.5" fill="#EF4444" style="animation: particleRise 1.1s infinite 0.3s;"/>
+            <circle cx="34" cy="52" r="3" fill="#FACC15" style="animation: particleRise 1.4s infinite 0.6s;"/>
+            <!-- Muscular Torso -->
+            <rect x="46" y="82" width="48" height="24" rx="10" fill="#F59E0B"/>
+            <!-- Thai Flag Muay Thai Shorts -->
+            <rect x="44" y="102" width="52" height="17" rx="5" fill="#2D2A4A"/>
+            <rect x="44" y="106" width="52" height="4" fill="#FFFFFF"/>
+            <rect x="44" y="107" width="52" height="2" fill="#A51931"/>
+            <!-- Wrapped Fists (Kard Chuek) -->
+            <circle cx="36" cy="92" r="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+            <circle cx="104" cy="92" r="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+            <!-- Head -->
+            <circle cx="70" cy="57" r="26" fill="#FBBF24"/>
+            <path d="M44 50 C44 31, 96 31, 96 50 Z" fill="#1E293B"/>
+            <!-- Mongkhon Headband (Thai Flag Colors) -->
+            <rect x="42" y="44" width="56" height="7" rx="3.5" fill="#A51931"/>
+            <line x1="44" y1="47.5" x2="96" y2="47.5" stroke="#FFFFFF" stroke-width="2"/>
+            <!-- Determined Eyebrows & Eyes -->
+            <line x1="53" y1="53" x2="64" y2="56" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+            <line x1="87" y1="53" x2="76" y2="56" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="59" cy="59" r="3" fill="#1E293B"/>
+            <circle cx="81" cy="59" r="3" fill="#1E293B"/>
+            <path d="M63 69 Q70 65 77 69" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'hanuman-supreme',
+        name: 'หนุมานทรงเครื่องจักรพรรดิ',
+        rarity: 'Mythic',
+        rarityTh: '👑 ระดับสูงสุด',
+        price: 1200,
+        badgeColor: 'bg-gradient-to-r from-amber-500 via-rose-600 to-indigo-800',
+        borderColor: 'border-amber-400',
+        effectDesc: 'วงแหวนจักรพรรดิหมุนวน ประกายสายฟ้าทองคำ และออร่าสีธงชาติระดับตำนาน!',
+        renderSVG: () => `
+          <svg viewBox="0 0 140 140" class="w-full h-full overflow-visible">
+            <defs>
+              <radialGradient id="mythic-aura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FDE047" stop-opacity="0.8"/>
+                <stop offset="55%" stop-color="#E11D48" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#2D2A4A" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="50%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Legendary Pulsing Aura -->
+            <circle cx="70" cy="70" r="65" fill="url(#mythic-aura)" class="anim-aura"/>
+
+            <!-- Rotating Sacred Chakra Ring -->
+            <g class="anim-spin-slow">
+              <circle cx="70" cy="70" r="54" fill="none" stroke="url(#gold-grad)" stroke-width="2.5" stroke-dasharray="8 5"/>
+              <circle cx="70" cy="16" r="4" fill="#FBBF24"/>
+              <circle cx="70" cy="124" r="4" fill="#E11D48"/>
+              <circle cx="16" cy="70" r="4" fill="#3B82F6"/>
+              <circle cx="124" cy="70" r="4" fill="#FBBF24"/>
+            </g>
+
+            <!-- Counter-Rotating Inner Ring -->
+            <circle cx="70" cy="70" r="44" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="3 6" class="anim-spin-rev" opacity="0.8"/>
+
+            <!-- Floating Gold Orbs -->
+            <circle cx="24" cy="36" r="3.5" fill="#FDE047" style="animation: particleRise 1.6s infinite;"/>
+            <circle cx="116" cy="42" r="3.5" fill="#FDE047" style="animation: particleRise 1.9s infinite 0.4s;"/>
+
+            <!-- Character Float Group -->
+            <g class="anim-float">
+              <!-- Royal Armor & Cape -->
+              <path d="M38 118 L48 82 L92 82 L102 118 Z" fill="#A51931"/>
+              <rect x="48" y="84" width="44" height="32" rx="12" fill="#2D2A4A" stroke="url(#gold-grad)" stroke-width="2.5"/>
+              <!-- Golden Sangwan Chest Cross -->
+              <line x1="50" y1="86" x2="90" y2="114" stroke="url(#gold-grad)" stroke-width="3.5"/>
+              <line x1="90" y1="86" x2="50" y2="114" stroke="url(#gold-grad)" stroke-width="3.5"/>
+              <circle cx="70" cy="100" r="5" fill="#FEF08A" stroke="#B45309" stroke-width="1.5"/>
+
+              <!-- Hanuman White Monkey Face -->
+              <circle cx="70" cy="60" r="25" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+              <!-- Thai Kanok Cheek Patterns -->
+              <path d="M47 62 Q52 68 56 63" stroke="#94A3B8" stroke-width="2" fill="none"/>
+              <path d="M93 62 Q88 68 84 63" stroke="#94A3B8" stroke-width="2" fill="none"/>
+
+              <!-- Golden Chada Crown (ยอดชฎา) -->
+              <polygon points="70,8 53,39 87,39" fill="url(#gold-grad)" stroke="#B45309" stroke-width="1"/>
+              <rect x="48" y="37" width="44" height="6" rx="3" fill="url(#gold-grad)"/>
+              <circle cx="70" cy="27" r="3" fill="#E11D48"/>
+
+              <!-- Glowing Golden Eyes -->
+              <circle cx="60" cy="58" r="3.8" fill="#F59E0B"/>
+              <circle cx="80" cy="58" r="3.8" fill="#F59E0B"/>
+              <circle cx="60" cy="58" r="1.5" fill="#FFFFFF"/>
+              <circle cx="80" cy="58" r="1.5" fill="#FFFFFF"/>
+
+              <!-- Heroic Smile -->
+              <path d="M62 69 Q70 75 78 69" stroke="#A51931" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </g>
+          </svg>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 2. ANNOYING ALARM SOUNDS (Web Audio API Synthesizers - 4 Distinct Sounds)
+    // =========================================================================
+    const ALARM_SOUNDS = [
+      {
+        id: 'siren',
+        name: 'หวอไซเรนฉุกเฉิน (Emergency Siren)',
+        desc: 'เสียงไซเรนขึ้น-ลงแหลมสูง ปลุกทั้งซอย!',
+        icon: '🚨'
+      },
+      {
+        id: 'retro_bell',
+        name: 'กระดิ่งปลุกโบราณตีรัว (Hyper Bell)',
+        desc: 'เสียงกระดิ่งเหล็กตีรัวความถี่สูงชวนสะดุ้ง',
+        icon: '⏰'
+      },
+      {
+        id: 'mosquito_buzz',
+        name: 'คลื่นเสียงยุงและบัซเซอร์ (High-Pitch Buzz)',
+        desc: 'คลื่นความถี่แหลมปวดหู นอนต่อไม่ไหวแน่นอน',
+        icon: '🦟'
+      },
+      {
+        id: 'thai_drum',
+        name: 'กลองรัวสามช่าปลุกใจ (Thai Drum Beat)',
+        desc: 'จังหวะกลองและแตรรัวเร่งเร้าให้ลุกมาเต้น!',
+        icon: '🥁'
+      }
+    ];
+
+    let audioCtx = null;
+    let activeSoundInterval = null;
+    let isPreviewingSound = false;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function stopAlarmSound() {
+      if (activeSoundInterval) {
+        clearInterval(activeSoundInterval);
+        activeSoundInterval = null;
+      }
+      isPreviewingSound = false;
+      const btnText = document.getElementById('preview-sound-text');
+      const btnIcon = document.getElementById('preview-sound-icon');
+      if (btnText) btnText.textContent = 'ฟังตัวอย่าง';
+      if (btnIcon) btnIcon.textContent = '🔊';
+    }
+
+    function playAlarmSound(soundId) {
+      stopAlarmSound();
+      ensureAudioContext();
+
+      const playStep = () => {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (soundId === 'siren') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(1450, now + 0.35);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.7);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.72);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.73);
+        } else if (soundId === 'retro_bell') {
+          for (let i = 0; i < 6; i++) {
+            const t = now + i * 0.08;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(i % 2 === 0 ? 1850 : 2350, t);
+            gain.gain.setValueAtTime(0.18, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.065);
+          }
+        } else if (soundId === 'mosquito_buzz') {
+          const osc = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc2.type = 'square';
+          osc.frequency.setValueAtTime(3200, now);
+          osc.frequency.linearRampToValueAtTime(3650, now + 0.45);
+          osc2.frequency.setValueAtTime(195, now);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+          osc.connect(gain);
+          osc2.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.52);
+          osc2.stop(now + 0.52);
+        } else if (soundId === 'thai_drum') {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const t = now + idx * 0.11;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.28, t);
+            gain.gain.exponentialRampToValueAtTime(0.005, t + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.1);
+          });
+        }
+      };
+
+      playStep();
+      activeSoundInterval = setInterval(playStep, 760);
+    }
+
+    // =========================================================================
+    // 3. ENGLISH QUESTION BANK (65+ Basic Thai <-> English Pairs)
+    // =========================================================================
+    const ENGLISH_VOCAB_BANK = [
+      { en: 'Apple', th: 'แอปเปิล' }, { en: 'Banana', th: 'กล้วย' }, { en: 'Elephant', th: 'ช้าง' },
+      { en: 'Tiger', th: 'เสือ' }, { en: 'Water', th: 'น้ำ' }, { en: 'Sun', th: 'ดวงอาทิตย์' },
+      { en: 'Moon', th: 'ดวงจันทร์' }, { en: 'Star', th: 'ดวงดาว' }, { en: 'Morning', th: 'ตอนเช้า' },
+      { en: 'Night', th: 'ตอนกลางคืน' }, { en: 'School', th: 'โรงเรียน' }, { en: 'Teacher', th: 'คุณครู' },
+      { en: 'Student', th: 'นักเรียน' }, { en: 'Book', th: 'หนังสือ' }, { en: 'Pen', th: 'ปากกา' },
+      { en: 'House', th: 'บ้าน' }, { en: 'Car', th: 'รถยนต์' }, { en: 'Train', th: 'รถไฟ' },
+      { en: 'Airplane', th: 'เครื่องบิน' }, { en: 'Cat', th: 'แมว' }, { en: 'Dog', th: 'สุนัข' },
+      { en: 'Bird', th: 'นก' }, { en: 'Fish', th: 'ปลา' }, { en: 'Rice', th: 'ข้าว' },
+      { en: 'Milk', th: 'นม' }, { en: 'Coffee', th: 'กาแฟ' }, { en: 'Friend', th: 'เพื่อน' },
+      { en: 'Family', th: 'ครอบครัว' }, { en: 'Mother', th: 'แม่' }, { en: 'Father', th: 'พ่อ' },
+      { en: 'Happy', th: 'มีความสุข' }, { en: 'Sleepy', th: 'ง่วงนอน' }, { en: 'Hungry', th: 'หิว' },
+      { en: 'Beautiful', th: 'สวยงาม' }, { en: 'Strong', th: 'แข็งแรง' }, { en: 'Fast', th: 'เร็ว' },
+      { en: 'Slow', th: 'ช้า' }, { en: 'Hot', th: 'ร้อน' }, { en: 'Cold', th: 'หนาว' },
+      { en: 'Rain', th: 'ฝน' }, { en: 'Mountain', th: 'ภูเขา' }, { en: 'Sea', th: 'ทะเล' },
+      { en: 'River', th: 'แม่น้ำ' }, { en: 'Flower', th: 'ดอกไม้' }, { en: 'Tree', th: 'ต้นไม้' },
+      { en: 'Red', th: 'สีแดง' }, { en: 'Blue', th: 'สีน้ำเงิน' }, { en: 'White', th: 'สีขาว' },
+      { en: 'Yellow', th: 'สีเหลือง' }, { en: 'Green', th: 'สีเขียว' }, { en: 'Clock', th: 'นาฬิกา' },
+      { en: 'Time', th: 'เวลา' }, { en: 'Money', th: 'เงิน' }, { en: 'Heart', th: 'หัวใจ' },
+      { en: 'Smile', th: 'รอยยิ้ม' }, { en: 'Run', th: 'วิ่ง' }, { en: 'Walk', th: 'เดิน' },
+      { en: 'Eat', th: 'กิน' }, { en: 'Drink', th: 'ดื่ม' }, { en: 'Wake up', th: 'ตื่นนอน' },
+      { en: 'Monday', th: 'วันจันทร์' }, { en: 'Friday', th: 'วันศุกร์' }, { en: 'Sunday', th: 'วันอาทิตย์' },
+      { en: 'Hospital', th: 'โรงพยาบาล' }, { en: 'Market', th: 'ตลาด' }, { en: 'Thailand', th: 'ประเทศไทย' }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE & INITIALIZATION
+    // =========================================================================
+    const DAYS_TH = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+    const STORAGE_KEY = 'tuen_therd_chao_thai_v2';
+
+    const MISSION_REWARDS = {
+      math: 25,
+      english: 20,
+      click: 10
+    };
+
+    function getTodayDateString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getYesterdayDateString() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    let state = {
+      coins: 120,
+      totalCoinsEarned: 170,
+      wakeCount: 3,
+      streakCount: 3,
+      lastStreakDate: getYesterdayDateString(), // Yesterday checked in so user can light today's flame immediately!
+      ownedSkins: ['khaoniao'],
+      equippedSkin: 'khaoniao',
+      previewSkinId: 'khaoniao',
+      skinFilter: 'ALL',
+      alarms: [
+        {
+          id: 1,
+          hour: 6,
+          minute: 30,
+          label: 'ตื่นไปทำงาน / เรียนเช้า',
+          days: [1, 2, 3, 4, 5],
+          enabled: true,
+          sound: 'siren',
+          missionType: 'math',
+          clickTarget: 30
+        },
+        {
+          id: 2,
+          hour: 8,
+          minute: 0,
+          label: 'ตื่นออกกำลังกายวันหยุด',
+          days: [0, 6],
+          enabled: true,
+          sound: 'thai_drum',
+          missionType: 'english',
+          clickTarget: 25
+        }
+      ],
+      history: [
+        { time: '06:30', mission: 'คณิตศาสตร์', reward: '+25', date: 'เมื่อวาน' },
+        { time: '06:30', mission: 'ภาษาอังกฤษ', reward: '+20', date: '2 วันที่แล้ว' },
+        { time: '07:00', mission: 'กดคลิก 30 ครั้ง', reward: '+10', date: '3 วันที่แล้ว' }
+      ]
+    };
+
+    const hasAndroidBridge = () => typeof window.AndroidBridge !== 'undefined';
+
+    function loadStateFromStorage() {
+      try {
+        let raw = '';
+        if (hasAndroidBridge()) {
+          raw = window.AndroidBridge.loadStateFromFile();
+        } else {
+          raw = localStorage.getItem(STORAGE_KEY) || '';
+        }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+        const today = getTodayDateString();
+        const yesterday = getYesterdayDateString();
+        if (state.lastStreakDate && state.lastStreakDate !== today && state.lastStreakDate !== yesterday) {
+          state.streakCount = 0;
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+      syncNativeAlarms();
+      updateLocalFileStatusUI();
+    }
+
+    function saveStateToStorage() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      try {
+        if (hasAndroidBridge()) {
+          window.AndroidBridge.saveStateToFile(jsonStr);
+        } else {
+          localStorage.setItem(STORAGE_KEY, jsonStr);
+        }
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+      syncNativeAlarms();
+      updateLocalFileStatusUI();
+    }
+
+    function syncNativeAlarms() {
+      if (hasAndroidBridge()) {
+        window.AndroidBridge.scheduleAlarms(JSON.stringify(state.alarms));
+      }
+    }
+
+    function updateLocalFileStatusUI() {
+      const badge = document.getElementById('local-file-status');
+      if (!badge) return;
+      if (hasAndroidBridge()) {
+        badge.textContent = window.AndroidBridge.getLocalFileInfo();
+      } else {
+        badge.textContent = 'Browser Mode (localStorage)';
+      }
+    }
+
+    function exportLocalBackup() {
+      if (hasAndroidBridge()) {
+        window.AndroidBridge.exportBackupFile();
+      } else {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tuen_therd_backup.json';
+        a.click();
+        showToast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว', '📤');
+      }
+    }
+
+    function importLocalBackup() {
+      if (hasAndroidBridge()) {
+        window.AndroidBridge.importBackupFile();
+      } else {
+        showToast('ฟังก์ชันนำเข้าไฟล์รองรับเต็มรูปแบบบนแอป Android', '📱');
+      }
+    }
+
+    window.onLocalFileImported = function () {
+      loadStateFromStorage();
+      updateCoinsUI();
+      renderDailyStreakCard();
+      renderHomeMascot();
+      renderAlarmsList();
+      renderSkinsShop();
+      renderStats();
+      showToast('กู้คืนข้อมูลจากไฟล์ในเครื่องเรียบร้อย!', '✅');
+    };
+
+    window.triggerNativeAlarm = function (alarmId) {
+      const target = state.alarms.find(a => (a.id % 2147483647) === alarmId) || state.alarms[0];
+      if (target) {
+        startAlarmRinging(target);
+      }
+    };
+
+    // Modal Temp State
+    let editingAlarmId = null;
+    let tempDays = [1, 2, 3, 4, 5];
+    let tempSound = 'siren';
+    let tempMissionType = 'math';
+
+    // Active Ringing Mission State
+    let currentRingingAlarm = null;
+    let currentMathAnswer = 0;
+    let currentEngAnswer = '';
+    let currentTapCount = 0;
+    let targetTapCount = 30;
+    let lastTriggeredMinuteKey = '';
+
+    // =========================================================================
+    // 5. LIVE CLOCK & REAL-TIME ALARM CHECKER
+    // =========================================================================
+    function updateLiveClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById('status-time').textContent = `${hh}:${mm}`;
+      document.getElementById('live-clock-hm').textContent = `${hh}:${mm}`;
+      document.getElementById('live-clock-s').textContent = ss;
+
+      const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const thaiDaysFull = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+      document.getElementById('thai-date-display').textContent =
+        `${thaiDaysFull[now.getDay()]}ที่ ${now.getDate()} ${thaiMonths[now.getMonth()]}`;
+
+      // Check if any enabled alarm matches current HH:MM & Day
+      const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${hh}:${mm}`;
+      if (now.getSeconds() === 0 && lastTriggeredMinuteKey !== minuteKey) {
+        const matched = state.alarms.find(a =>
+          a.enabled &&
+          a.hour === now.getHours() &&
+          a.minute === now.getMinutes() &&
+          (a.days.length === 0 || a.days.includes(now.getDay()))
+        );
+        if (matched) {
+          lastTriggeredMinuteKey = minuteKey;
+          startAlarmRinging(matched);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. UI RENDERERS (HOME, ALARMS, SKINS SHOP, STATS)
+    // =========================================================================
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('ios-toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', '-translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function updateCoinsUI() {
+      document.getElementById('header-coins').textContent = state.coins;
+      document.getElementById('shop-coins').textContent = state.coins;
+      document.getElementById('stat-total-coins').textContent = state.totalCoinsEarned;
+      document.getElementById('stat-wake-count').textContent = state.wakeCount;
+      const headerStreak = document.getElementById('header-streak');
+      if (headerStreak) headerStreak.textContent = state.streakCount;
+    }
+
+    function getStreakBonusForDay(streakDay) {
+      // Day 1-2: +5, Day 3-4: +8, Day 5-6: +12, Day 7+: +15 coins
+      if (streakDay >= 7) return 15;
+      if (streakDay >= 5) return 12;
+      if (streakDay >= 3) return 8;
+      return 5;
+    }
+
+    function renderDailyStreakCard() {
+      const today = getTodayDateString();
+      const isLitToday = state.lastStreakDate === today;
+      const nextStreakNum = isLitToday ? state.streakCount : state.streakCount + 1;
+      const nextBonus = getStreakBonusForDay(nextStreakNum);
+
+      document.getElementById('streak-days-pill').textContent = `${state.streakCount} วันติด`;
+      const btn = document.getElementById('btn-daily-checkin');
+      const sub = document.getElementById('streak-status-sub');
+      const badge = document.getElementById('streak-flame-badge');
+
+      if (isLitToday) {
+        btn.textContent = '✓ เติมไฟแล้ว';
+        btn.disabled = true;
+        btn.className = 'px-3.5 py-2 rounded-2xl bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold shrink-0 cursor-default';
+        sub.innerHTML = `วันนี้จุดไฟสำเร็จแล้ว! พรุ่งนี้มาเติมต่อเพื่อรับโบนัสต่อเนื่อง`;
+        badge.className = 'w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center text-2xl shadow-md shadow-orange-500/30 shrink-0';
+      } else {
+        btn.textContent = `🔥 เติมไฟ +${nextBonus}`;
+        btn.disabled = false;
+        btn.className = 'btn-spring px-3.5 py-2 rounded-2xl bg-gradient-to-r from-orange-500 to-thaiRed text-white text-xs font-extrabold shadow-md shadow-orange-500/25 shrink-0';
+        sub.innerHTML = `กดเติมไฟวันนี้รับโบนัส <strong class="text-amber-600">+${nextBonus} 🪙</strong> (วันที่ ${nextStreakNum})`;
+        badge.className = 'w-11 h-11 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center text-2xl shrink-0';
+      }
+
+      // Render 7-Day Cycle Indicators
+      const track = document.getElementById('streak-7days-track');
+      const cycleIndex = state.streakCount === 0 ? 0 : ((state.streakCount - 1) % 7) + 1;
+      const rewardsCycle = [5, 5, 8, 8, 12, 12, 15];
+
+      track.innerHTML = Array.from({ length: 7 }, (_, i) => {
+        const dayNum = i + 1;
+        const completed = dayNum <= cycleIndex;
+        const isNextTarget = !isLitToday && dayNum === (cycleIndex % 7) + 1;
+
+        return `
+          <div class="rounded-2xl py-1.5 px-1 flex flex-col items-center justify-center border text-center transition-all ${
+            completed
+              ? 'bg-gradient-to-b from-orange-500 to-rose-500 text-white border-orange-400 shadow-2xs'
+              : isNextTarget
+              ? 'bg-white text-orange-600 border-orange-400 border-dashed'
+              : 'bg-white/70 text-slate-400 border-slate-200/70'
+          }">
+            <span class="text-[9px] font-bold">วันที่ ${dayNum}</span>
+            <span class="text-xs my-0.5">${completed ? '🔥' : isNextTarget ? '✨' : '⚪'}</span>
+            <span class="font-num text-[9px] font-extrabold ${completed ? 'text-amber-100' : 'text-slate-500'}">+${rewardsCycle[i]}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimDailyStreak(silentIfAlreadyClaimed = false) {
+      const today = getTodayDateString();
+      if (state.lastStreakDate === today) {
+        if (!silentIfAlreadyClaimed) {
+          showToast('วันนี้คุณเติมไฟรายวันไปแล้ว พรุ่งนี้มาใหม่นะ!', '🔥');
+        }
+        return 0;
+      }
+
+      const yesterday = getYesterdayDateString();
+      if (state.lastStreakDate === yesterday) {
+        state.streakCount += 1;
+      } else {
+        state.streakCount = 1;
+      }
+
+      state.lastStreakDate = today;
+      const bonus = getStreakBonusForDay(state.streakCount);
+      state.coins += bonus;
+      state.totalCoinsEarned += bonus;
+
+      state.history.unshift({
+        time: 'รายวัน',
+        mission: `เติมไฟวันที่ ${state.streakCount} 🔥`,
+        reward: `+${bonus}`,
+        date: 'วันนี้'
+      });
+
+      saveStateToStorage();
+      updateCoinsUI();
+      renderDailyStreakCard();
+      renderStats();
+
+      const flameIcon = document.getElementById('streak-flame-icon');
+      if (flameIcon) {
+        flameIcon.classList.remove('anim-flame-burst');
+        void flameIcon.offsetWidth;
+        flameIcon.classList.add('anim-flame-burst');
+      }
+
+      if (!silentIfAlreadyClaimed) {
+        showToast(`จุดไฟติดแล้ว! ต่อเนื่อง ${state.streakCount} วัน (+${bonus} 🪙)`, '🔥');
+      }
+      return bonus;
+    }
+
+    function renderHomeMascot() {
+      const skin = SKINS_DATA.find(s => s.id === state.equippedSkin) || SKINS_DATA[0];
+      document.getElementById('home-mascot-stage').innerHTML = skin.renderSVG();
+      document.getElementById('active-skin-name').textContent = skin.name;
+      const dot = document.getElementById('active-skin-rarity-dot');
+      dot.className = `w-2 h-2 rounded-full ${
+        skin.rarity === 'Mythic' ? 'bg-amber-500 animate-ping' :
+        skin.rarity === 'Epic' ? 'bg-purple-500' :
+        skin.rarity === 'Rare' ? 'bg-sky-500' : 'bg-slate-400'
+      }`;
+    }
+
+    function getMissionBadgeHTML(alarm) {
+      if (alarm.missionType === 'math') {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg">🧮 คณิตศาสตร์ (+25 🪙)</span>`;
+      } else if (alarm.missionType === 'english') {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">🇬🇧 ภาษาอังกฤษ (+20 🪙)</span>`;
+      } else {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-lg">👆 กด ${alarm.clickTarget} ครั้ง (+10 🪙)</span>`;
+      }
+    }
+
+    function renderAlarmsList() {
+      const container = document.getElementById('alarm-list-container');
+      document.getElementById('alarm-count-label').textContent = `${state.alarms.length} รายการ`;
+
+      if (state.alarms.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
+            <div class="text-3xl mb-2">⏰</div>
+            <p class="text-sm font-bold text-slate-700">ยังไม่มีรายการปลุก</p>
+            <p class="text-xs text-slate-400 mt-1">กดปุ่ม + ด้านบนขวาเพื่อตั้งเวลาปลุกแรกของคุณ</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.alarms.map(alarm => {
+        const hh = String(alarm.hour).padStart(2, '0');
+        const mm = String(alarm.minute).padStart(2, '0');
+        const soundObj = ALARM_SOUNDS.find(s => s.id === alarm.sound) || ALARM_SOUNDS[0];
+
+        const daysText = alarm.days.length === 7 ? 'ทุกวัน' :
+          alarm.days.length === 0 ? 'ปลุกครั้งเดียว' :
+          alarm.days.map(d => DAYS_TH[d]).join(' ');
+
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-100 transition-opacity ${alarm.enabled ? 'opacity-100' : 'opacity-60'}">
+            <div class="flex items-center justify-between gap-2">
+              <div onclick="openAlarmModal(${alarm.id})" class="flex-1 cursor-pointer">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-num text-3xl font-extrabold text-slate-900 tracking-tight">${hh}:${mm}</span>
+                  <span class="text-xs font-medium text-slate-500 truncate max-w-[145px]">${alarm.label}</span>
+                </div>
+                <div class="flex items-center flex-wrap gap-1.5 mt-2">
+                  <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg">${daysText}</span>
+                  ${getMissionBadgeHTML(alarm)}
+                  <span class="text-[11px] text-slate-400">${soundObj.icon}</span>
+                </div>
+              </div>
+
+              <!-- iOS Switch -->
+              <div onclick="toggleAlarmEnabled(${alarm.id})" class="ios-switch ${alarm.enabled ? 'active' : ''}">
+                <div class="ios-switch-knob"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleAlarmEnabled(id) {
+      const alarm = state.alarms.find(a => a.id === id);
+      if (alarm) {
+        alarm.enabled = !alarm.enabled;
+        saveStateToStorage();
+        renderAlarmsList();
+        showToast(alarm.enabled ? `เปิดปลุกเวลา ${String(alarm.hour).padStart(2,'0')}:${String(alarm.minute).padStart(2,'0')}` : 'ปิดการปลุกชั่วคราว', alarm.enabled ? '⏰' : '💤');
+      }
+    }
+
+    // =========================================================================
+    // 7. SKINS SHOP & PREVIEW LOGIC
+    // =========================================================================
+    function renderSkinsShop() {
+      // Update Featured Stage
+      const previewSkin = SKINS_DATA.find(s => s.id === state.previewSkinId) || SKINS_DATA[0];
+      document.getElementById('shop-preview-stage').innerHTML = previewSkin.renderSVG();
+      document.getElementById('shop-preview-rarity').textContent = `${previewSkin.rarity} • ${previewSkin.rarityTh}`;
+      document.getElementById('shop-preview-title').textContent = previewSkin.name;
+      document.getElementById('shop-preview-effect').textContent = previewSkin.effectDesc;
+
+      const isOwned = state.ownedSkins.includes(previewSkin.id);
+      const isEquipped = state.equippedSkin === previewSkin.id;
+      const actionBox = document.getElementById('shop-preview-action');
+
+      if (isEquipped) {
+        actionBox.innerHTML = `<span class="inline-block px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold">✓ กำลังสวมใส่อยู่</span>`;
+      } else if (isOwned) {
+        actionBox.innerHTML = `<button onclick="equipSkin('${previewSkin.id}')" class="btn-spring px-4 py-1.5 rounded-xl bg-white text-thaiBlue text-xs font-extrabold shadow-sm">สวมใส่สกินนี้</button>`;
+      } else {
+        actionBox.innerHTML = `<button onclick="buySkin('${previewSkin.id}')" class="btn-spring px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-900 text-xs font-extrabold shadow-md">ปลดล็อก 🪙 ${previewSkin.price}</button>`;
+      }
+
+      // Render Grid
+      const grid = document.getElementById('skins-grid');
+      const filtered = state.skinFilter === 'ALL'
+        ? SKINS_DATA
+        : SKINS_DATA.filter(s => s.rarity === state.skinFilter);
+
+      grid.innerHTML = filtered.map(skin => {
+        const owned = state.ownedSkins.includes(skin.id);
+        const equipped = state.equippedSkin === skin.id;
+        const selected = state.previewSkinId === skin.id;
+        const isMythic = skin.rarity === 'Mythic';
+
+        return `
+          <div onclick="selectPreviewSkin('${skin.id}')"
+            class="rounded-3xl p-3.5 bg-white border-2 transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden ${
+              selected ? 'border-thaiBlue shadow-md scale-[1.01]' : skin.borderColor
+            } ${isMythic ? 'col-span-2 bg-gradient-to-r from-amber-50/80 via-white to-rose-50/80' : ''}">
+
+            ${isMythic ? `<div class="thai-ribbon-bar absolute top-0 left-0 right-0"></div>` : ''}
+
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-extrabold text-white px-2 py-0.5 rounded-full ${skin.badgeColor}">
+                ${skin.rarityTh}
+              </span>
+              ${equipped ? `<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">ใช้อยู่</span>` : ''}
+            </div>
+
+            <div class="${isMythic ? 'flex items-center gap-3 my-1' : 'my-1'}">
+              <div class="${isMythic ? 'w-24 h-24 shrink-0' : 'w-24 h-24 mx-auto'} flex items-center justify-center">
+                ${skin.renderSVG()}
+              </div>
+              <div class="${isMythic ? 'flex-1 text-left' : 'text-center'}">
+                <h4 class="text-xs font-extrabold text-slate-800 truncate">${skin.name}</h4>
+                <p class="text-[10px] text-slate-400 line-clamp-2 mt-0.5">${skin.effectDesc}</p>
+              </div>
+            </div>
+
+            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-center">
+              ${
+                equipped
+                  ? `<span class="text-[11px] font-bold text-emerald-600">กำลังใช้งาน</span>`
+                  : owned
+                  ? `<button onclick="event.stopPropagation(); equipSkin('${skin.id}')" class="w-full py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">สวมใส่</button>`
+                  : `<button onclick="event.stopPropagation(); buySkin('${skin.id}')" class="w-full py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] font-extrabold">🪙 ${skin.price}</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPreviewSkin(id) {
+      state.previewSkinId = id;
+      renderSkinsShop();
+    }
+
+    function filterSkins(rarity) {
+      state.skinFilter = rarity;
+      document.querySelectorAll('.skin-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === rarity) {
+          btn.className = 'skin-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-thaiBlue text-white shrink-0';
+        } else {
+          btn.className = 'skin-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0';
+        }
+      });
+      renderSkinsShop();
+    }
+
+    function equipSkin(id) {
+      state.equippedSkin = id;
+      state.previewSkinId = id;
+      saveStateToStorage();
+      renderHomeMascot();
+      renderSkinsShop();
+      const skin = SKINS_DATA.find(s => s.id === id);
+      showToast(`สวมใส่ "${skin.name}" แล้ว!`, '🎭');
+    }
+
+    function buySkin(id) {
+      const skin = SKINS_DATA.find(s => s.id === id);
+      if (!skin) return;
+      if (state.coins < skin.price) {
+        showToast(`เหรียญไม่พอ! (ขาดอีก ${skin.price - state.coins} เหรียญ)`, '🪙');
+        return;
+      }
+      state.coins -= skin.price;
+      state.ownedSkins.push(id);
+      state.equippedSkin = id;
+      state.previewSkinId = id;
+      saveStateToStorage();
+      updateCoinsUI();
+      renderHomeMascot();
+      renderSkinsShop();
+      renderStats();
+      showToast(`ปลดล็อก "${skin.name}" สำเร็จ!`, '🎉');
+    }
+
+    function renderStats() {
+      const ratio = `${state.ownedSkins.length} / ${SKINS_DATA.length} สกิน`;
+      document.getElementById('stat-skin-ratio').textContent = ratio;
+      const pct = Math.round((state.ownedSkins.length / SKINS_DATA.length) * 100);
+      document.getElementById('stat-skin-bar').style.width = `${pct}%`;
+
+      const histContainer = document.getElementById('wake-history-list');
+      histContainer.innerHTML = state.history.map(item => `
+        <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-none">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-indigo-50 text-thaiBlue flex items-center justify-center font-num text-xs font-extrabold">
+              ${item.time}
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-800">ภารกิจ: ${item.mission}</div>
+              <div class="text-[10px] text-slate-400">${item.date}</div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">${item.reward} 🪙</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabName) {
+      ['alarms', 'skins', 'stats'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          navBtn.classList.remove('text-slate-400', 'font-medium');
+          navBtn.classList.add('text-thaiBlue', 'font-bold');
+        } else {
+          navBtn.classList.add('text-slate-400', 'font-medium');
+          navBtn.classList.remove('text-thaiBlue', 'font-bold');
+        }
+      });
+
+      if (tabName === 'skins') renderSkinsShop();
+      if (tabName === 'stats') renderStats();
+    }
+
+    // =========================================================================
+    // 9. ADD / EDIT ALARM MODAL LOGIC
+    // =========================================================================
+    function padTimeInput(el, max) {
+      let val = parseInt(el.value, 10);
+      if (isNaN(val) || val < 0) val = 0;
+      if (val > max) val = max;
+      el.value = String(val).padStart(2, '0');
+    }
+
+    function openAlarmModal(alarmId = null) {
+      stopAlarmSound();
+      editingAlarmId = alarmId;
+      const modal = document.getElementById('alarm-modal');
+      const deleteBtn = document.getElementById('btn-delete-alarm');
+
+      if (alarmId) {
+        const alarm = state.alarms.find(a => a.id === alarmId);
+        document.getElementById('modal-title').textContent = 'แก้ไขเวลาปลุก';
+        document.getElementById('input-hour').value = String(alarm.hour).padStart(2, '0');
+        document.getElementById('input-minute').value = String(alarm.minute).padStart(2, '0');
+        document.getElementById('input-label').value = alarm.label;
+        tempDays = [...alarm.days];
+        tempSound = alarm.sound;
+        tempMissionType = alarm.missionType;
+        document.getElementById('input-click-target').value = alarm.clickTarget || 30;
+        deleteBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-title').textContent = 'ตั้งเวลาปลุกใหม่';
+        const nextMin = new Date(Date.now() + 60000);
+        document.getElementById('input-hour').value = String(nextMin.getHours()).padStart(2, '0');
+        document.getElementById('input-minute').value = String(nextMin.getMinutes()).padStart(2, '0');
+        document.getElementById('input-label').value = 'ตื่นเถิดชาวไทย';
+        tempDays = [1, 2, 3, 4, 5];
+        tempSound = 'siren';
+        tempMissionType = 'math';
+        document.getElementById('input-click-target').value = 30;
+        deleteBtn.classList.add('hidden');
+      }
+
+      renderDaySelector();
+      renderSoundOptions();
+      selectMissionType(tempMissionType);
+      modal.classList.remove('hidden');
+    }
+
+    function closeAlarmModal() {
+      stopAlarmSound();
+      document.getElementById('alarm-modal').classList.add('hidden');
+    }
+
+    function renderDaySelector() {
+      const container = document.getElementById('day-selector');
+      container.innerHTML = DAYS_TH.map((label, idx) => {
+        const active = tempDays.includes(idx);
+        return `
+          <button type="button" onclick="toggleDay(${idx})"
+            class="h-10 rounded-xl text-xs font-bold transition-all ${
+              active
+                ? 'bg-thaiBlue text-white shadow-xs'
+                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+            }">
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleDay(dayIdx) {
+      if (tempDays.includes(dayIdx)) {
+        tempDays = tempDays.filter(d => d !== dayIdx);
+      } else {
+        tempDays.push(dayIdx);
+        tempDays.sort();
+      }
+      renderDaySelector();
+    }
+
+    function selectAllDays() {
+      tempDays = tempDays.length === 7 ? [] : [0, 1, 2, 3, 4, 5, 6];
+      renderDaySelector();
+    }
+
+    function renderSoundOptions() {
+      const container = document.getElementById('sound-options-list');
+      container.innerHTML = ALARM_SOUNDS.map(s => {
+        const selected = tempSound === s.id;
+        return `
+          <div onclick="selectSoundOption('${s.id}')"
+            class="p-3 rounded-2xl border-2 cursor-pointer flex items-center justify-between transition-all ${
+              selected ? 'border-thaiRed bg-rose-50/60' : 'border-slate-100 bg-slate-50/70'
+            }">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">${s.icon}</span>
+              <div>
+                <div class="text-xs font-bold text-slate-800">${s.name}</div>
+                <div class="text-[10px] text-slate-500">${s.desc}</div>
+              </div>
+            </div>
+            <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+              selected ? 'border-thaiRed bg-thaiRed' : 'border-slate-300'
+            }">
+              ${selected ? '<div class="w-2 h-2 rounded-full bg-white"></div>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectSoundOption(id) {
+      tempSound = id;
+      renderSoundOptions();
+      if (isPreviewingSound) {
+        playAlarmSound(tempSound);
+        isPreviewingSound = true;
+        document.getElementById('preview-sound-text').textContent = 'หยุดฟัง';
+        document.getElementById('preview-sound-icon').textContent = '⏹️';
+      }
+    }
+
+    function togglePreviewSound() {
+      if (isPreviewingSound) {
+        stopAlarmSound();
+      } else {
+        playAlarmSound(tempSound);
+        isPreviewingSound = true;
+        document.getElementById('preview-sound-text').textContent = 'หยุดฟัง';
+        document.getElementById('preview-sound-icon').textContent = '⏹️';
+      }
+    }
+
+    function selectMissionType(type) {
+      tempMissionType = type;
+      ['math', 'english', 'click'].forEach(t => {
+        const btn = document.getElementById(`mission-opt-${t}`);
+        if (t === type) {
+          btn.className = 'mission-opt-btn p-3 rounded-2xl border-2 border-thaiBlue bg-indigo-50/80 flex flex-col items-center text-center gap-1 transition-all';
+        } else {
+          btn.className = 'mission-opt-btn p-3 rounded-2xl border-2 border-slate-100 bg-slate-50 flex flex-col items-center text-center gap-1 transition-all';
+        }
+      });
+
+      const clickConfig = document.getElementById('click-count-config');
+      if (type === 'click') {
+        clickConfig.classList.remove('hidden');
+      } else {
+        clickConfig.classList.add('hidden');
+      }
+    }
+
+    function setQuickClickTarget(num) {
+      document.getElementById('input-click-target').value = num;
+    }
+
+    function saveAlarm() {
+      const hour = Math.min(23, Math.max(0, parseInt(document.getElementById('input-hour').value, 10) || 0));
+      const minute = Math.min(59, Math.max(0, parseInt(document.getElementById('input-minute').value, 10) || 0));
+      const label = document.getElementById('input-label').value.trim() || 'ตื่นเถิดชาวไทย';
+      let clickTarget = parseInt(document.getElementById('input-click-target').value, 10) || 30;
+      clickTarget = Math.min(999, Math.max(5, clickTarget));
+
+      if (editingAlarmId) {
+        const idx = state.alarms.findIndex(a => a.id === editingAlarmId);
+        if (idx !== -1) {
+          state.alarms[idx] = {
+            ...state.alarms[idx],
+            hour, minute, label,
+            days: [...tempDays],
+            sound: tempSound,
+            missionType: tempMissionType,
+            clickTarget,
+            enabled: true
+          };
+        }
+        showToast('อัปเดตเวลาปลุกเรียบร้อย', '✅');
+      } else {
+        state.alarms.push({
+          id: Date.now(),
+          hour, minute, label,
+          days: [...tempDays],
+          enabled: true,
+          sound: tempSound,
+          missionType: tempMissionType,
+          clickTarget
+        });
+        showToast('เพิ่มเวลาปลุกใหม่แล้ว', '⏰');
+      }
+
+      closeAlarmModal();
+      saveStateToStorage();
+      renderAlarmsList();
+    }
+
+    function deleteCurrentAlarm() {
+      if (!editingAlarmId) return;
+      state.alarms = state.alarms.filter(a => a.id !== editingAlarmId);
+      closeAlarmModal();
+      saveStateToStorage();
+      renderAlarmsList();
+      showToast('ลบรายการปลุกแล้ว', '🗑️');
+    }
+
+    // =========================================================================
+    // 10. MANDATORY WAKE-UP MISSIONS (MATH 120+, ENGLISH 60+, CUSTOM CLICK)
+    // =========================================================================
+    function triggerTestAlarm() {
+      // Pick first enabled alarm or default sample
+      const targetAlarm = state.alarms.find(a => a.enabled) || state.alarms[0] || {
+        hour: 7,
+        minute: 0,
+        label: 'ทดสอบระบบปลุกตื่นเถิดชาวไทย',
+        sound: 'siren',
+        missionType: 'math',
+        clickTarget: 25
+      };
+      startAlarmRinging(targetAlarm);
+    }
+
+    function startAlarmRinging(alarm) {
+      currentRingingAlarm = alarm;
+      const overlay = document.getElementById('ringing-overlay');
+      const skin = SKINS_DATA.find(s => s.id === state.equippedSkin) || SKINS_DATA[0];
+      const soundObj = ALARM_SOUNDS.find(s => s.id === alarm.sound) || ALARM_SOUNDS[0];
+
+      document.getElementById('ringing-mascot-stage').innerHTML = skin.renderSVG();
+      document.getElementById('ringing-time-text').textContent =
+        `${String(alarm.hour).padStart(2, '0')}:${String(alarm.minute).padStart(2, '0')}`;
+      document.getElementById('ringing-label-text').textContent = alarm.label;
+      document.getElementById('ringing-sound-badge').textContent = `${soundObj.icon} ${soundObj.name.split(' ')[0]}`;
+
+      // Hide all 3 mission panels first
+      ['math', 'english', 'click'].forEach(m => {
+        document.getElementById(`mission-ui-${m}`).classList.add('hidden');
+      });
+
+      const rewardVal = MISSION_REWARDS[alarm.missionType] || 10;
+      document.getElementById('mission-reward-badge').textContent = `รางวัล +${rewardVal} 🪙`;
+
+      if (alarm.missionType === 'math') {
+        document.getElementById('mission-badge-title').textContent = '🧮 ภารกิจคณิตศาสตร์ (บวก/ลบ/คูณ)';
+        document.getElementById('mission-ui-math').classList.remove('hidden');
+        generateMathProblem();
+      } else if (alarm.missionType === 'english') {
+        document.getElementById('mission-badge-title').textContent = '🇬🇧 ภารกิจภาษาอังกฤษพื้นฐาน';
+        document.getElementById('mission-ui-english').classList.remove('hidden');
+        generateEnglishProblem();
+      } else {
+        document.getElementById('mission-badge-title').textContent = '👆 ภารกิจกดคลิกตามจำนวน';
+        document.getElementById('mission-ui-click').classList.remove('hidden');
+        setupClickMission(alarm.clickTarget || 30);
+      }
+
+      overlay.classList.remove('hidden');
+      playAlarmSound(alarm.sound);
+      if (hasAndroidBridge()) {
+        window.AndroidBridge.setAlarmRingingLock(true);
+      }
+    }
+
+    // --- Mission 1: Math Generator (Well over 120+ combinations of +, -, ×) ---
+    function generateMathProblem() {
+      const ops = ['+', '-', '×'];
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      let a, b, ans;
+
+      if (op === '+') {
+        a = Math.floor(Math.random() * 85) + 12; // 12..96
+        b = Math.floor(Math.random() * 75) + 11; // 11..85
+        ans = a + b;
+      } else if (op === '-') {
+        a = Math.floor(Math.random() * 80) + 25; // 25..104
+        b = Math.floor(Math.random() * (a - 5)) + 5;
+        ans = a - b;
+      } else {
+        a = Math.floor(Math.random() * 14) + 4; // 4..17
+        b = Math.floor(Math.random() * 11) + 3; // 3..13
+        ans = a * b;
+      }
+
+      currentMathAnswer = ans;
+      document.getElementById('math-question-text').textContent = `${a} ${op} ${b} = ?`;
+      const input = document.getElementById('math-answer-input');
+      input.value = '';
+      document.getElementById('math-feedback').textContent = '';
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function submitMathAnswer() {
+      const userVal = parseInt(document.getElementById('math-answer-input').value, 10);
+      if (userVal === currentMathAnswer) {
+        completeWakeUpMission('คณิตศาสตร์');
+      } else {
+        document.getElementById('math-feedback').textContent = '❌ คำตอบยังไม่ถูกต้อง ลองคิดใหม่นะ!';
+        document.getElementById('math-answer-input').value = '';
+        document.getElementById('math-answer-input').focus();
+      }
+    }
+
+    // --- Mission 2: English Multiple Choice (65+ Vocab items, alternating TH->EN and EN->TH) ---
+    function generateEnglishProblem() {
+      const correctIdx = Math.floor(Math.random() * ENGLISH_VOCAB_BANK.length);
+      const correctItem = ENGLISH_VOCAB_BANK[correctIdx];
+      // Randomly alternate between Thai Question -> English Choices AND English Question -> Thai Choices
+      const askInThai = Math.random() < 0.5;
+
+      const distractors = [];
+      while (distractors.length < 3) {
+        const rand = ENGLISH_VOCAB_BANK[Math.floor(Math.random() * ENGLISH_VOCAB_BANK.length)];
+        if (rand.en !== correctItem.en && !distractors.some(d => d.en === rand.en)) {
+          distractors.push(rand);
+        }
+      }
+
+      const choices = [...distractors, correctItem].sort(() => Math.random() - 0.5);
+      currentEngAnswer = askInThai ? correctItem.en : correctItem.th;
+
+      document.getElementById('eng-mode-hint').textContent = askInThai
+        ? 'คำถามภาษาไทย → เลือกคำศัพท์ภาษาอังกฤษ'
+        : 'คำศัพท์ภาษาอังกฤษ → เลือกความหมายภาษาไทย';
+
+      document.getElementById('eng-question-text').textContent = askInThai
+        ? `คำว่า "${correctItem.th}" ภาษาอังกฤษคือข้อใด?`
+        : `คำว่า "${correctItem.en}" แปลว่าอะไร?`;
+
+      document.getElementById('eng-feedback').textContent = '';
+      const grid = document.getElementById('eng-choices-grid');
+      grid.innerHTML = choices.map((c, idx) => {
+        const label = askInThai ? c.en : c.th;
+        const prefix = ['A', 'B', 'C', 'D'][idx];
+        return `
+          <button onclick="submitEnglishChoice('${label.replace(/'/g, "\\'")}')"
+            class="btn-spring w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-indigo-50 border border-slate-200 text-left flex items-center gap-3 font-bold text-sm text-slate-800">
+            <span class="w-6 h-6 rounded-lg bg-thaiBlue text-white text-xs flex items-center justify-center shrink-0">${prefix}</span>
+            <span>${label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function submitEnglishChoice(selectedText) {
+      if (selectedText === currentEngAnswer) {
+        completeWakeUpMission('ภาษาอังกฤษ');
+      } else {
+        document.getElementById('eng-feedback').textContent = '❌ ตอบผิด! ระบบเปลี่ยนข้อใหม่แล้ว ลองอีกครั้ง!';
+        setTimeout(() => generateEnglishProblem(), 650);
+      }
+    }
+
+    // --- Mission 3: Custom Tap/Click Counter ---
+    function setupClickMission(target) {
+      currentTapCount = 0;
+      targetTapCount = target;
+      document.getElementById('click-current-num').textContent = '0';
+      document.getElementById('click-target-num').textContent = String(target);
+      document.getElementById('click-progress-bar').style.width = '0%';
+    }
+
+    function handleMissionTap() {
+      currentTapCount++;
+      document.getElementById('click-current-num').textContent = String(currentTapCount);
+      const pct = Math.min(100, Math.round((currentTapCount / targetTapCount) * 100));
+      document.getElementById('click-progress-bar').style.width = `${pct}%`;
+
+      // Short haptic-like click sound feedback
+      if (audioCtx) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(450 + currentTapCount * 8, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.045);
+      }
+
+      if (currentTapCount >= targetTapCount) {
+        completeWakeUpMission(`กดคลิก ${targetTapCount} ครั้ง`);
+      }
+    }
+
+    // --- Mission Complete & Coin Reward ---
+    function completeWakeUpMission(missionLabel) {
+      if (hasAndroidBridge()) {
+        window.AndroidBridge.setAlarmRingingLock(false);
+      }
+      stopAlarmSound();
+      document.getElementById('ringing-overlay').classList.add('hidden');
+
+      const missionType = currentRingingAlarm ? currentRingingAlarm.missionType : 'click';
+      const earnedCoins = MISSION_REWARDS[missionType] || 10;
+
+      // Auto-light daily flame if not yet lit today!
+      const streakBonus = claimDailyStreak(true);
+      const totalEarnedNow = earnedCoins + streakBonus;
+
+      state.coins += earnedCoins;
+      state.totalCoinsEarned += earnedCoins;
+      state.wakeCount += 1;
+
+      const hh = currentRingingAlarm ? String(currentRingingAlarm.hour).padStart(2, '0') : '07';
+      const mm = currentRingingAlarm ? String(currentRingingAlarm.minute).padStart(2, '0') : '00';
+      state.history.unshift({
+        time: `${hh}:${mm}`,
+        mission: missionLabel,
+        reward: `+${earnedCoins}`,
+        date: 'เมื่อสักครู่'
+      });
+
+      saveStateToStorage();
+      updateCoinsUI();
+      renderDailyStreakCard();
+      renderStats();
+
+      document.getElementById('reward-modal-amount').textContent = `+${totalEarnedNow} เหรียญ`;
+      document.getElementById('reward-modal-sub').textContent = streakBonus > 0
+        ? `ภารกิจ +${earnedCoins} 🪙 และโบนัสเติมไฟวันนี้ +${streakBonus} 🪙!`
+        : `คุณพิชิตภารกิจ "${missionLabel}" สำเร็จแล้ว!`;
+
+      document.getElementById('reward-modal').classList.remove('hidden');
+    }
+
+    function closeRewardModal() {
+      document.getElementById('reward-modal').classList.add('hidden');
+    }
+
+    // Allow pressing Enter key in Math Mission input
+    document.getElementById('math-answer-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitMathAnswer();
+    });
+
+    // =========================================================================
+    // 11. BOOTSTRAP APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      updateCoinsUI();
+      renderDailyStreakCard();
+      renderHomeMascot();
+      renderAlarmsList();
+      renderSkinsShop();
+      renderStats();
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+    });
+  </script>
+</body>
+</html>
